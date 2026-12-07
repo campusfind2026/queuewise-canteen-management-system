@@ -1,0 +1,266 @@
+/* =================================
+   QUEUEWISE - COMPLETE STYLING
+================================= */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: #f3f6fb;
+    color: #243047;
+    min-height: 100vh;
+    width: 100%;
+}
+
+/* Main page layout */
+
+.container,
+main {
+    width: 100%;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 30px 5%;
+}
+
+/* Headings */
+
+h1 {
+    font-size: 36px;
+    color: #173b70;
+    margin-bottom: 12px;
+}
+
+h2 {
+    font-size: 25px;
+    color: #173b70;
+    margin: 28px 0 18px;
+}
+
+h3 {
+    font-size: 19px;
+    margin-bottom: 12px;
+    color: #243047;
+}
+
+p {
+    line-height: 1.6;
+}
+
+/* Header */
+
+header {
+    width: 100%;
+    padding: 28px 5%;
+    background: #173b70;
+    color: white;
+}
+
+header h1,
+header p {
+    color: white;
+}
+
+/* Sections and cards */
+
+section,
+.card,
+.menu-item,
+.order-card {
+    background: white;
+    border-radius: 14px;
+    padding: 24px;
+    margin-bottom: 22px;
+    box-shadow: 0 4px 15px rgba(25, 45, 80, 0.07);
+}
+
+/* Forms */
+
+form {
+    width: 100%;
+}
+
+input,
+select {
+    width: 100%;
+    padding: 13px;
+    margin: 9px 0 15px;
+    border: 1px solid #ccd5e2;
+    border-radius: 8px;
+    font-size: 15px;
+    background: white;
+}
+
+label {
+    font-weight: 600;
+}
+
+/* Buttons */
+
+button,
+input[type="submit"] {
+    background: #2463b5;
+    color: white;
+    border: none;
+    padding: 13px 22px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 15px;
+    font-weight: 600;
+    transition: 0.2s;
+}
+
+button:hover,
+input[type="submit"]:hover {
+    background: #174985;
+}
+
+/* Menu and dashboard grids */
+
+.menu-grid,
+.orders-grid,
+.stock-grid,
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 22px;
+    width: 100%;
+}
+
+/* Food cards */
+
+.menu-item {
+    border-top: 4px solid #2463b5;
+}
+
+.menu-item h3 {
+    font-size: 21px;
+}
+
+/* Stock labels */
+
+.low-stock {
+    color: #c47a00;
+    font-weight: bold;
+}
+
+.sold-out {
+    color: #d32f2f;
+    font-weight: bold;
+}
+
+.available {
+    color: #21844b;
+    font-weight: bold;
+}
+
+/* Status labels */
+
+.status {
+    display: inline-block;
+    padding: 7px 12px;
+    border-radius: 20px;
+    background: #e8f0fc;
+    color: #174985;
+    font-weight: bold;
+    margin: 8px 0;
+}
+
+/* Tables */
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 18px 0;
+    background: white;
+}
+
+th,
+td {
+    padding: 14px;
+    border-bottom: 1px solid #e5eaf1;
+    text-align: left;
+}
+
+th {
+    background: #eaf1fb;
+    color: #173b70;
+}
+
+/* Flash messages */
+
+.flash,
+.message {
+    padding: 14px;
+    margin: 15px 0;
+    border-radius: 8px;
+    background: #e8f5e9;
+    color: #216b37;
+}
+
+/* Order confirmation */
+
+.confirmation {
+    background: #eaf8ef;
+    border: 1px solid #a9d9b7;
+    padding: 24px;
+    border-radius: 14px;
+    margin: 22px 0;
+}
+
+/* Queue information */
+
+.queue,
+.queue-status {
+    background: #eaf1fb;
+    padding: 22px;
+    border-radius: 12px;
+    margin: 22px 0;
+}
+
+/* Footer */
+
+footer {
+    width: 100%;
+    padding: 22px;
+    text-align: center;
+    color: #64748b;
+    margin-top: 30px;
+}
+
+/* Responsive layout */
+
+@media (max-width: 768px) {
+    .container,
+    main {
+        padding: 20px 4%;
+    }
+
+    h1 {
+        font-size: 29px;
+    }
+
+    h2 {
+        font-size: 22px;
+    }
+
+    section,
+    .card,
+    .menu-item,
+    .order-card {
+        padding: 18px;
+    }
+
+    table {
+        display: block;
+        overflow-x: auto;
+    }
+
+    button,
+    input[type="submit"] {
+        max-width: 100%;
+    }
+}

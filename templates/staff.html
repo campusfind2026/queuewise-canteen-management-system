@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QueueWise | Staff Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+    <div class="container">
+
+        <h1>QueueWise</h1>
+        <p class="subtitle">Staff Management Dashboard</p>
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="ticket">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <h2>Add New Food Item</h2>
+
+        <div class="ticket">
+            <form action="{{ url_for('add_item') }}" method="POST">
+
+                <label>Food Name</label>
+                <input
+                    type="text"
+                    name="name"
+                    placeholder="Enter food name"
+                    maxlength="80"
+                    required
+                >
+
+                <label>Price (₹)</label>
+                <input
+                    type="number"
+                    name="price"
+                    placeholder="Enter price"
+                    min="0.01"
+                    step="0.01"
+                    required
+                >
+
+                <label>Available Stock</label>
+                <input
+                    type="number"
+                    name="stock"
+                    placeholder="Enter quantity"
+                    min="0"
+                    required
+                >
+
+                <button type="submit">Add Food Item</button>
+            </form>
+        </div>
+
+        <h2>Incoming Food Orders</h2>
+
+        {% if orders %}
+            {% for order in orders %}
+                <div class="ticket">
+
+                    <h3>Token: {{ order['ticket'] }}</h3>
+                    <p>Student: {{ order['name'] }}</p>
+                    <p>Status: {{ order['status'] }}</p>
+
+                    <strong>Items ordered:</strong>
+
+                    {% for item in order_items %}
+                        {% if item['order_id'] == order['id'] %}
+                            <p>
+                                {{ item['item_name'] }}
+                                × {{ item['quantity'] }}
+                                — ₹{{ item['price'] * item['quantity'] }}
+                            </p>
+                        {% endif %}
+                    {% endfor %}
+
+                    <h3>Total: ₹{{ order['total'] }}</h3>
+
+                    <form action="{{ url_for('update_status', student_id=order['student_id'], status='Preparing') }}" method="POST">
+                        <button type="submit">Preparing</button>
+                    </form>
+
+                    <form action="{{ url_for('update_status', student_id=order['student_id'], status='Ready') }}" method="POST">
+                        <button type="submit">Ready</button>
+                    </form>
+
+                    <form action="{{ url_for('update_status', student_id=order['student_id'], status='Completed') }}" method="POST">
+                        <button type="submit">Completed</button>
+                    </form>
+
+                </div>
+            {% endfor %}
+        {% else %}
+            <p>No food orders yet.</p>
+        {% endif %}
+
+        <h2>Food Stock Management</h2>
+
+        {% for item in menu_items %}
+            <div class="ticket">
+
+                <strong>{{ item['name'] }}</strong>
+                <p>Price: ₹{{ item['price'] }}</p>
+
+                {% if item['stock'] == 0 %}
+                    <p><strong>SOLD OUT</strong></p>
+                    <p>This item needs restocking.</p>
+
+                {% elif item['stock'] <= 5 %}
+                    <p><strong>LOW STOCK</strong></p>
+                    <p>Only {{ item['stock'] }} portions remaining.</p>
+
+                {% else %}
+                    <p><strong>AVAILABLE</strong></p>
+                    <p>{{ item['stock'] }} portions available.</p>
+                {% endif %}
+
+                <form action="{{ url_for('update_stock', item_id=item['id']) }}" method="POST">
+
+                    <label>Update available quantity:</label>
+
+                    <input
+                        type="number"
+                        name="stock"
+                        min="0"
+                        value="{{ item['stock'] }}"
+                        required
+                    >
+
+                    <button type="submit">Update Stock</button>
+
+                </form>
+
+            </div>
+        {% endfor %}
+
+        <p class="footer">QueueWise Staff Portal</p>
+
+    </div>
+</body>
+</html>

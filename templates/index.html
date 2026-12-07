@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QueueWise | Student Canteen</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <style>
+        .bill-box {
+            background: #f0f7ff;
+            border: 1px solid #c9def5;
+            border-radius: 12px;
+            padding: 18px;
+            margin: 20px 0;
+        }
+
+        .bill-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 10px 0;
+        }
+
+        .bill-total {
+            font-size: 22px;
+            font-weight: bold;
+            border-top: 1px solid #b8cce0;
+            padding-top: 12px;
+        }
+
+        .stock-label {
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>QueueWise</h1>
+    <p>Your Smart Campus Canteen</p>
+</header>
+
+<main>
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+                <p>{{ message }}</p>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    {% if confirmation %}
+    <section>
+        <h2>Order Confirmed!</h2>
+
+        <h3>Your Token: {{ confirmation['ticket'] }}</h3>
+        <p>Student: {{ confirmation['name'] }}</p>
+
+        <h3>Order Summary</h3>
+
+        {% for item in confirmation['items'] %}
+        <div class="bill-row">
+            <span>{{ item['name'] }} × {{ item['quantity'] }}</span>
+            <span>₹{{ item['subtotal'] }}</span>
+        </div>
+        {% endfor %}
+
+        <h3>Total Bill: ₹{{ confirmation['total'] }}</h3>
+    </section>
+    {% endif %}
+
+    <section>
+        <h2>Today's Digital Menu</h2>
+
+        <form action="{{ url_for('place_order') }}" method="POST">
+
+            <label for="student_name">Student Name</label>
+
+            <input
+                type="text"
+                id="student_name"
+                name="name"
+                placeholder="Enter your name"
+                required
+            >
+
+            <h3>Available Food Items</h3>
+
+            {% if menu_items %}
+
+                {% for item in menu_items %}
+
+                <div class="menu-item">
+
+                    <h3>{{ item['name'] }}</h3>
+
+                    <p>Price: ₹{{ item['price'] }}</p>
+
+                    {% if item['stock'] == 0 %}
+
+                        <p class="stock-label">SOLD OUT</p>
+
+                        <input
+                            type="number"
+                            value="0"
+                            min="0"
+                            disabled
+                        >
+
+                    {% else %}
+
+                        {% if item['stock'] <= 5 %}
+                            <p class="stock-label">
+                                LOW STOCK - {{ item['stock'] }} portions left
+                            </p>
+                        {% else %}
+                            <p class="stock-label">
+                                AVAILABLE - {{ item['stock'] }} portions
+                            </p>
+                        {% endif %}
+
+                        <label for="quantity_{{ item['id'] }}">
+                            Quantity
+                        </label>
+
+                        <input
+                            type="number"
+                            id="quantity_{{ item['id'] }}"
+                            name="qty_{{ item['id'] }}"
+                            class="quantity-input"
+                            data-price="{{ item['price'] }}"
+                            value="0"
+                            min="0"
+                            max="{{ item['stock'] }}"
+                        >
+
+                    {% endif %}
+
+                </div>
+
+                {% endfor %}
+
+            {% else %}
+
+                <p>No food items are currently available.</p>
+
+            {% endif %}
+
+            <div class="bill-box">
+
+                <h2>Live Bill Calculator</h2>
+
+                <div id="bill-items">
+                    <p>Select food items to calculate your bill.</p>
+                </div>
+
+                <div class="bill-row bill-total">
+                    <span>Estimated Total</span>
+                    <span id="bill-total">₹0</span>
+                </div>
+
+            </div>
+
+            <button type="submit">Place Order</button>
+
+        </form>
+    </section>
+
+    <section>
+
+        <h2>Live Queue Status</h2>
+
+        <h3>{{ total_waiting }} Orders Waiting</h3>
+
+        {% if students %}
+
+            {% for student in students %}
+                <p>
+                    {{ student['name'] }} - {{ student['ticket'] }}
+                </p>
+            {% endfor %}
+
+        {% else %}
+
+            <p>No active orders right now.</p>
+
+        {% endif %}
+
+    </section>
+
+</main>
+
+<footer>
+    <p>QueueWise | Smart Canteen Management System</p>
+</footer>
+
+<script>
+
+    const quantityInputs = document.querySelectorAll(".quantity-input");
+    const billItems = document.getElementById("bill-items");
+    const billTotal = document.getElementById("bill-total");
+
+    function calculateBill() {
+
+        let total = 0;
+        let rows = "";
+
+        quantityInputs.forEach(function(input) {
+
+            const quantity = Number(input.value) || 0;
+            const price = Number(input.dataset.price);
+
+            const name = input.closest(".menu-item")
+                              .querySelector("h3").textContent;
+
+            if (quantity > 0) {
+
+                const subtotal = quantity * price;
+
+                total += subtotal;
+
+                rows += `
+                    <div class="bill-row">
+                        <span>${name} × ${quantity}</span>
+                        <span>₹${subtotal}</span>
+                    </div>
+                `;
+            }
+
+        });
+
+        billItems.innerHTML = rows ||
+            "<p>Select food items to calculate your bill.</p>";
+
+        billTotal.textContent = "₹" + total;
+
+    }
+
+    quantityInputs.forEach(function(input) {
+        input.addEventListener("input", calculateBill);
+    });
+
+    calculateBill();
+
+</script>
+
+</body>
+</html>
